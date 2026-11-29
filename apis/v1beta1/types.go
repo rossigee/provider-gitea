@@ -33,6 +33,14 @@ type ProviderConfigSpec struct {
 	// Insecure allows connections to Gitea instances with invalid certificates.
 	// +kubebuilder:default=false
 	Insecure *bool `json:"insecure,omitempty"`
+
+	// AllowedSecretNamespaces lists namespaces that managed resources using
+	// this ProviderConfig may read Secret values from, in addition to their
+	// own namespace. References to any other namespace are rejected. Only add
+	// trusted namespaces, for example where another Crossplane provider writes
+	// a connection Secret that a Gitea secret resource consumes.
+	// +optional
+	AllowedSecretNamespaces []string `json:"allowedSecretNamespaces,omitempty"`
 }
 
 // ProviderCredentials required to authenticate.

@@ -18,7 +18,6 @@ package repositorysecret
 
 import (
 	"context"
-	"fmt"
 	"strings"
 
 	"github.com/crossplane/crossplane-runtime/v2/pkg/controller"
@@ -30,10 +29,9 @@ import (
 	"github.com/pkg/errors"
 	v2 "github.com/rossigee/provider-gitea/apis/repositorysecret/v2"
 
-	corev1 "k8s.io/api/core/v1"
-
 	"github.com/rossigee/provider-gitea/internal/clients"
 	"github.com/rossigee/provider-gitea/internal/discovery"
+	"github.com/rossigee/provider-gitea/internal/secretref"
 	"github.com/rossigee/provider-gitea/internal/tracing"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -80,12 +78,17 @@ func (c *connector) Connect(ctx context.Context, mg resource.Managed) (managed.E
 		return nil, err
 	}
 
-	return &externalClient{client: conn, kube: c.kube}, nil
+	return &externalClient{
+		client:                  conn,
+		kube:                    c.kube,
+		allowedSecretNamespaces: pc.Spec.AllowedSecretNamespaces,
+	}, nil
 }
 
 type externalClient struct {
-	client clients.Client
-	kube   client.Client
+	client                  clients.Client
+	kube                    client.Client
+	allowedSecretNamespaces []string
 }
 
 // resolveSecretValue reads the plaintext secret value referenced by
@@ -97,24 +100,16 @@ func (e *externalClient) resolveSecretValue(ctx context.Context, cr *v2.Reposito
 		return "", "", errors.New(errResolveSecret + ": valueSecretRef requires name and key")
 	}
 
-	// Only Secrets in the resource's own namespace may be referenced, so a
-	// RepositorySecret cannot read another tenant's Kubernetes Secret.
-	if ref.Namespace != "" && ref.Namespace != cr.GetNamespace() {
-		return "", "", errors.New(errResolveSecret + ": valueSecretRef.namespace must match the resource namespace")
-	}
-
-	var secret corev1.Secret
-	if err := e.kube.Get(ctx, client.ObjectKey{Namespace: cr.GetNamespace(), Name: ref.Name}, &secret); err != nil {
+	ns, err := secretref.Namespace(cr.GetNamespace(), ref.Namespace, e.allowedSecretNamespaces)
+	if err != nil {
 		return "", "", errors.Wrap(err, errResolveSecret)
 	}
 
-	val, ok := secret.Data[ref.Key]
-	if !ok {
-		return "", "", errors.New(errResolveSecret + ": key not found in secret")
+	value, fingerprint, err = secretref.Value(ctx, e.kube, ns, ref.Name, ref.Key)
+	if err != nil {
+		return "", "", errors.Wrap(err, errResolveSecret)
 	}
-
-	fingerprint = fmt.Sprintf("%s/%s/%s@%s", cr.GetNamespace(), ref.Name, ref.Key, secret.ResourceVersion)
-	return string(val), fingerprint, nil
+	return value, fingerprint, nil
 }
 
 // Compile-time check that externalClient implements the discovery interface
