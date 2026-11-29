@@ -345,6 +345,48 @@ func TestObserve(t *testing.T) {
 		_, err = ec.Create(ctx, obj)
 		require.Error(t, err)
 		assert.Contains(t, err.Error(), "must match the resource namespace")
+		assert.Contains(t, err.Error(), "allowedSecretNamespaces")
+	})
+
+	t.Run("secret reference in a ProviderConfig-allowed namespace is resolved", func(t *testing.T) {
+		srv := newServer(t, http.StatusOK, `{}`, nil)
+		other := appSecret.DeepCopy()
+		other.Namespace = "tenant-b"
+		kube, pc := newKube(t, srv.URL, other)
+		pc.Spec.AllowedSecretNamespaces = []string{"tenant-b"}
+		require.NoError(t, kube.Create(ctx, pc.DeepCopy()))
+
+		obj := newCR()
+		obj.Spec.ForProvider.ValueSecretRef.Namespace = "tenant-b"
+		obj.Spec.ProviderConfigReference = &xpv1.ProviderConfigReference{Name: pc.Name}
+
+		ext, err := (&connector{kube: kube}).Connect(ctx, obj)
+		require.NoError(t, err)
+		ec, ok := ext.(*externalClient)
+		require.True(t, ok)
+		assert.Equal(t, []string{"tenant-b"}, ec.allowedSecretNamespaces)
+
+		_, err = ec.Create(ctx, obj)
+		require.NoError(t, err)
+		require.NotNil(t, obj.Status.AtProvider.ValueFingerprint)
+		assert.True(t, strings.HasPrefix(*obj.Status.AtProvider.ValueFingerprint, "tenant-b/app-secrets/token@"))
+	})
+
+	t.Run("an unrelated namespace in the allowlist does not grant access", func(t *testing.T) {
+		srv := newServer(t, http.StatusOK, `{}`, nil)
+		other := appSecret.DeepCopy()
+		other.Namespace = "tenant-b"
+		kube, pc := newKube(t, srv.URL, other)
+		pc.Spec.AllowedSecretNamespaces = []string{"tenant-c"}
+		conn, err := clients.NewClient(ctx, pc, kube)
+		require.NoError(t, err)
+
+		ec := &externalClient{client: conn, kube: kube, allowedSecretNamespaces: pc.Spec.AllowedSecretNamespaces}
+		obj := newCR()
+		obj.Spec.ForProvider.ValueSecretRef.Namespace = "tenant-b"
+		_, err = ec.Create(ctx, obj)
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "tenant-b")
 	})
 
 	t.Run("create fails without the referenced secret", func(t *testing.T) {

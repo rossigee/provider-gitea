@@ -38,6 +38,10 @@ spec:
             type: object
           spec:
             properties:
+              allowedSecretNamespaces:
+                items:
+                  type: string
+                type: array
               baseURL:
                 type: string
               credentials:

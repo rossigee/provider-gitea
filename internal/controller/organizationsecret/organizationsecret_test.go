@@ -24,13 +24,16 @@ import (
 
 	"github.com/crossplane/crossplane-runtime/v2/pkg/meta"
 	"github.com/crossplane/crossplane-runtime/v2/pkg/resource"
+	xpv1 "github.com/crossplane/crossplane/apis/v2/core/v2"
 	v2 "github.com/rossigee/provider-gitea/apis/organizationsecret/v2"
 	v1beta1 "github.com/rossigee/provider-gitea/apis/v1beta1"
 	"github.com/rossigee/provider-gitea/internal/clients"
 	"github.com/rossigee/provider-gitea/internal/controller/testutil"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 )
 
@@ -177,7 +180,65 @@ func TestResolveSecretValueNamespace(t *testing.T) {
 		_, _, err := ec.resolveSecretValue(context.Background(), cr)
 		require.Error(t, err)
 		assert.Contains(t, err.Error(), "must match the resource namespace")
+		assert.Contains(t, err.Error(), "allowedSecretNamespaces")
 	})
+
+	t.Run("secret reference in a ProviderConfig-allowed namespace is resolved", func(t *testing.T) {
+		secret := &corev1.Secret{
+			ObjectMeta: metav1.ObjectMeta{Namespace: "tenant-b", Name: "app-secrets"},
+			Data:       map[string][]byte{"token": []byte("s3cret")},
+		}
+		ec := &externalClient{
+			kube:                    fake.NewClientBuilder().WithObjects(secret).Build(),
+			client:                  &mockOrgSecretClient{},
+			allowedSecretNamespaces: []string{"tenant-b"},
+		}
+		cr := &v2.OrganizationSecret{ObjectMeta: metav1.ObjectMeta{Namespace: "default", Name: "s"}}
+		cr.Spec.ForProvider.DataFrom = &v2.DataFromSource{
+			SecretKeyRef: &v2.SecretKeySelector{Name: "app-secrets", Namespace: "tenant-b", Key: "token"},
+		}
+
+		value, fingerprint, err := ec.resolveSecretValue(context.Background(), cr)
+		require.NoError(t, err)
+		assert.Equal(t, "s3cret", value)
+		assert.Contains(t, fingerprint, "tenant-b/app-secrets/token@")
+	})
+}
+
+func TestConnectPropagatesAllowedSecretNamespaces(t *testing.T) {
+	scheme := runtime.NewScheme()
+	require.NoError(t, corev1.AddToScheme(scheme))
+	require.NoError(t, v1beta1.AddToScheme(scheme))
+
+	pc := &v1beta1.ProviderConfig{
+		ObjectMeta: metav1.ObjectMeta{Namespace: "default", Name: "test-pc"},
+		Spec: v1beta1.ProviderConfigSpec{
+			BaseURL: "https://gitea.example.com",
+			Credentials: v1beta1.ProviderCredentials{
+				Source: "Secret",
+				SecretRef: &v1beta1.SecretReference{
+					Namespace: "default",
+					Name:      "gitea-creds",
+					Key:       "token",
+				},
+			},
+			AllowedSecretNamespaces: []string{"tenant-b"},
+		},
+	}
+	creds := &corev1.Secret{
+		ObjectMeta: metav1.ObjectMeta{Namespace: "default", Name: "gitea-creds"},
+		Data:       map[string][]byte{"token": []byte("test-token")},
+	}
+	kube := fake.NewClientBuilder().WithScheme(scheme).WithObjects(pc, creds).Build()
+
+	cr := &v2.OrganizationSecret{ObjectMeta: metav1.ObjectMeta{Namespace: "default", Name: "s"}}
+	cr.Spec.ProviderConfigReference = &xpv1.ProviderConfigReference{Name: pc.Name}
+
+	ext, err := (&connector{kube: kube}).Connect(context.Background(), cr)
+	require.NoError(t, err)
+	ec, ok := ext.(*externalClient)
+	require.True(t, ok)
+	assert.Equal(t, []string{"tenant-b"}, ec.allowedSecretNamespaces)
 }
 
 func TestCreate(t *testing.T) {
