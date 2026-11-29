@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### ✨ **New Features**
 - **ProviderConfig**: `spec.allowedSecretNamespaces` allows RepositorySecret and OrganizationSecret references to read Secret values from explicitly allowlisted namespaces in addition to the resource's own namespace. The same-namespace default is unchanged; only namespaces named by the operator are permitted. This supports Crossplane connection Secrets written by another provider into a different namespace.
 
+### Changed
+- **Dependencies**: Update Kubernetes modules to v0.37.3 and refresh indirect modules. `k8s.io/kube-openapi` remains pinned to the last `structured-merge-diff/v6`-compatible commit; newer commits require v7, which is incompatible with `k8s.io/apimachinery` v0.37.3.
+
 ## [0.16.6] - 2026-11-25
 
 ### 🐛 **Fixes**
