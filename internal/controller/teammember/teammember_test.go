@@ -228,10 +228,10 @@ func TestList(t *testing.T) {
 
 	t.Run("lists members of the scoped organization's teams", func(t *testing.T) {
 		srv := twinServer(t, func(w http.ResponseWriter, r *http.Request) {
-			switch {
-			case r.URL.Path == "/api/v1/orgs/acme/teams":
+			switch r.URL.Path {
+			case "/api/v1/orgs/acme/teams":
 				_, _ = fmt.Fprint(w, `[{"id":50,"name":"agents"}]`)
-			case r.URL.Path == "/api/v1/teams/50/members":
+			case "/api/v1/teams/50/members":
 				_, _ = fmt.Fprint(w, `[{"login":"alice"},{"login":"bob"}]`)
 			default:
 				w.WriteHeader(http.StatusNotFound)
