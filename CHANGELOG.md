@@ -7,8 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.8] - 2026-12-07
+
+### ✨ **New Features**
+- **TeamMember**: New namespaced managed resource for organization team membership via Gitea's team member API (`PUT/GET/DELETE /teams/{id}/members/{username}`). Adding a user to a team also grants org membership. Observe adopts existing memberships by setting the `org/team/username` external name (PR #136).
+
 ### Changed
-- Go module dependencies updated. OpenTelemetry packages bumped to v1.48.0 and indirect modules refreshed. `k8s.io/kube-openapi` remains pinned to the last `structured-merge-diff/v6`-compatible commit.
+- Go module dependencies updated (PR #137). OpenTelemetry packages bumped to v1.48.0 and indirect modules refreshed. `k8s.io/kube-openapi` remains pinned to the last `structured-merge-diff/v6`-compatible commit.
+- **CI**: Bump `docker/login-action`, `softprops/action-gh-release`, `trufflesecurity/trufflehog`, and `github/codeql-action` (PRs #116–#119, #138). Release workflow requires the `VERSION` file to match the release tag (PR #135).
 
 ## [0.16.7] - 2026-11-29
 
@@ -62,9 +68,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### 🔧 **Changes**
 - **Package version floor**: Declare Crossplane core version as >= v2.5.0 (PR #98)
 - **User password**: Read user password from a secret reference (PR #99)
-
-## [Unreleased]
-
 
 ## [0.15.1] - 2026-09-16
 
