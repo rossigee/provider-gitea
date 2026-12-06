@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- Go module dependencies updated. OpenTelemetry packages bumped to v1.48.0 and indirect modules refreshed. `k8s.io/kube-openapi` remains pinned to the last `structured-merge-diff/v6`-compatible commit.
+
 ## [0.16.7] - 2026-11-29
 
 ### ✨ **New Features**
