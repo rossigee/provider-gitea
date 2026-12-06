@@ -1,0 +1,14 @@
+---
+# Add a user to an organization team. Creates the organization membership too
+# when the user is not yet a member (Gitea does both in one call).
+apiVersion: teammember.gitea.m.crossplane.io/v2
+kind: TeamMember
+metadata:
+  name: agents-alice
+spec:
+  forProvider:
+    organization: my-org
+    team: agents
+    username: alice
+  providerConfigRef:
+    name: default

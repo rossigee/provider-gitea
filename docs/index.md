@@ -18,6 +18,7 @@ A Crossplane v2 provider for managing Gitea resources with complete namespace is
 | [User](resources/user.md) | `user.gitea.m.crossplane.io/v2` | User account management |
 | [Webhook](resources/webhook.md) | `webhook.gitea.m.crossplane.io/v2` | Repository and org webhooks |
 | [Team](resources/team.md) | `team.gitea.m.crossplane.io/v2` | Team and permissions |
+| [TeamMember](resources/teammember.md) | `teammember.gitea.m.crossplane.io/v2` | Team membership (grants org membership) |
 | [Label](resources/label.md) | `label.gitea.m.crossplane.io/v2` | Issue and PR labels |
 | [RepositoryCollaborator](resources/repositorycollaborator.md) | `repositorycollaborator.gitea.m.crossplane.io/v2` | Repository collaboration |
 
@@ -53,7 +54,7 @@ A Crossplane v2 provider for managing Gitea resources with complete namespace is
 
 ## Controller Coverage
 
-Controllers are wired for **Repository, RepositoryKey, RepositorySecret, Organization, User, Webhook, BranchProtection**. The remaining API types have registered CRDs but no reconciler yet, so those resources will not be acted upon: AccessToken, Action, AdminUser, DeployKey, GitHook, Issue, Label, OrganizationMember, OrganizationSecret, OrganizationSettings, PullRequest, Release, RepositoryCollaborator, Runner, Team, UserKey.
+Controllers are wired for every managed resource type registered in this provider (see `internal/controller/controller.go`): AccessToken, Action, AdminUser, BranchProtection, DeployKey, DeployToken, GitHook, Issue, Label, Organization, OrganizationMember, OrganizationSecret, OrganizationSettings, PullRequest, Release, Repository, RepositoryCollaborator, RepositoryKey, RepositorySecret, Runner, Team, TeamMember, User, UserKey, Webhook.
 
 ## API Coverage Gaps
 

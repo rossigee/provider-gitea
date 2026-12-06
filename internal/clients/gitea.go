@@ -105,6 +105,11 @@ type Client interface {
 	UpdateTeam(ctx context.Context, teamID int64, req *UpdateTeamRequest) (*Team, error)
 	DeleteTeam(ctx context.Context, teamID int64) error
 	ListOrganizationTeams(ctx context.Context, org string) ([]*Team, error)
+	// Team member operations (adding a team member also adds org membership)
+	GetTeamMember(ctx context.Context, teamID int64, username string) (*TeamMember, error)
+	AddTeamMember(ctx context.Context, teamID int64, username string) error
+	RemoveTeamMember(ctx context.Context, teamID int64, username string) error
+	ListTeamMembers(ctx context.Context, teamID int64) ([]*TeamMember, error)
 
 	// Label operations
 	GetLabel(ctx context.Context, owner, repo string, labelID int64) (*Label, error)
@@ -815,6 +820,69 @@ func (c *giteaClient) ListOrganizationTeams(ctx context.Context, org string) ([]
 	}
 
 	return teams, nil
+}
+
+// TeamMember represents a user that is a member of a team
+type TeamMember struct {
+	Username  string `json:"login"`
+	FullName  string `json:"full_name"`
+	Email     string `json:"email"`
+	AvatarURL string `json:"avatar_url"`
+}
+
+// Team Member API methods
+func (c *giteaClient) GetTeamMember(ctx context.Context, teamID int64, username string) (*TeamMember, error) {
+	path := fmt.Sprintf("/teams/%d/members/%s", teamID, username)
+	resp, err := c.doRequest(ctx, "GET", path, nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if resp.StatusCode == http.StatusNotFound {
+		return nil, NewNotFoundError("team member", username)
+	}
+
+	var member TeamMember
+	if err := handleResponse(resp, &member); err != nil {
+		return nil, err
+	}
+
+	return &member, nil
+}
+
+func (c *giteaClient) AddTeamMember(ctx context.Context, teamID int64, username string) error {
+	path := fmt.Sprintf("/teams/%d/members/%s", teamID, username)
+	resp, err := c.doRequest(ctx, "PUT", path, nil)
+	if err != nil {
+		return err
+	}
+
+	return handleResponse(resp, nil)
+}
+
+func (c *giteaClient) RemoveTeamMember(ctx context.Context, teamID int64, username string) error {
+	path := fmt.Sprintf("/teams/%d/members/%s", teamID, username)
+	resp, err := c.doRequest(ctx, "DELETE", path, nil)
+	if err != nil {
+		return err
+	}
+
+	return handleResponse(resp, nil)
+}
+
+func (c *giteaClient) ListTeamMembers(ctx context.Context, teamID int64) ([]*TeamMember, error) {
+	path := fmt.Sprintf("/teams/%d/members", teamID)
+	resp, err := c.doRequest(ctx, "GET", path, nil)
+	if err != nil {
+		return nil, err
+	}
+
+	var members []*TeamMember
+	if err := handleResponse(resp, &members); err != nil {
+		return nil, err
+	}
+
+	return members, nil
 }
 
 // Label represents a Gitea repository label

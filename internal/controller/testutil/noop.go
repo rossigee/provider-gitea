@@ -166,6 +166,18 @@ func (NoopClient) DeleteTeam(ctx context.Context, teamID int64) error { return n
 func (NoopClient) ListOrganizationTeams(ctx context.Context, org string) ([]*clients.Team, error) {
 	return nil, nil
 }
+func (NoopClient) GetTeamMember(ctx context.Context, teamID int64, username string) (*clients.TeamMember, error) {
+	return nil, nil
+}
+func (NoopClient) AddTeamMember(ctx context.Context, teamID int64, username string) error {
+	return nil
+}
+func (NoopClient) RemoveTeamMember(ctx context.Context, teamID int64, username string) error {
+	return nil
+}
+func (NoopClient) ListTeamMembers(ctx context.Context, teamID int64) ([]*clients.TeamMember, error) {
+	return nil, nil
+}
 
 // Labels
 func (NoopClient) GetLabel(ctx context.Context, owner, repo string, labelID int64) (*clients.Label, error) {

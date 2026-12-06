@@ -41,6 +41,7 @@ import (
 	repositorysecretv2 "github.com/rossigee/provider-gitea/apis/repositorysecret/v2"
 	runnerv2 "github.com/rossigee/provider-gitea/apis/runner/v2"
 	teamv2 "github.com/rossigee/provider-gitea/apis/team/v2"
+	teammemberv2 "github.com/rossigee/provider-gitea/apis/teammember/v2"
 	userv2 "github.com/rossigee/provider-gitea/apis/user/v2"
 	userkeyv2 "github.com/rossigee/provider-gitea/apis/userkey/v2"
 	webhookv2 "github.com/rossigee/provider-gitea/apis/webhook/v2"
@@ -64,6 +65,7 @@ func init() {
 		deploykeyv2.SchemeBuilder.AddToScheme,
 		deploytokenv2.SchemeBuilder.AddToScheme,
 		teamv2.SchemeBuilder.AddToScheme,
+		teammemberv2.SchemeBuilder.AddToScheme,
 		labelv2.SchemeBuilder.AddToScheme,
 		repositorycollaboratorv2.SchemeBuilder.AddToScheme,
 		organizationsettingsv2.SchemeBuilder.AddToScheme,
