@@ -40,6 +40,7 @@ import (
 	"github.com/rossigee/provider-gitea/internal/controller/repositorysecret"
 	"github.com/rossigee/provider-gitea/internal/controller/runner"
 	"github.com/rossigee/provider-gitea/internal/controller/team"
+	"github.com/rossigee/provider-gitea/internal/controller/teammember"
 	"github.com/rossigee/provider-gitea/internal/controller/user"
 	"github.com/rossigee/provider-gitea/internal/controller/userkey"
 	"github.com/rossigee/provider-gitea/internal/controller/webhook"
@@ -74,6 +75,7 @@ func Setup(mgr ctrl.Manager, o controller.Options) error {
 		release.Setup,
 		runner.Setup,
 		team.Setup,
+		teammember.Setup,
 		userkey.Setup,
 	} {
 		if err := setup(mgr, o); err != nil {

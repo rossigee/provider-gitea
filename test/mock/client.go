@@ -351,6 +351,32 @@ func (m *Client) ListOrganizationTeams(ctx context.Context, org string) ([]*clie
 	return args.Get(0).([]*clients.Team), args.Error(1)
 }
 
+func (m *Client) GetTeamMember(ctx context.Context, teamID int64, username string) (*clients.TeamMember, error) {
+	args := m.Called(ctx, teamID, username)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*clients.TeamMember), args.Error(1)
+}
+
+func (m *Client) AddTeamMember(ctx context.Context, teamID int64, username string) error {
+	args := m.Called(ctx, teamID, username)
+	return args.Error(0)
+}
+
+func (m *Client) RemoveTeamMember(ctx context.Context, teamID int64, username string) error {
+	args := m.Called(ctx, teamID, username)
+	return args.Error(0)
+}
+
+func (m *Client) ListTeamMembers(ctx context.Context, teamID int64) ([]*clients.TeamMember, error) {
+	args := m.Called(ctx, teamID)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).([]*clients.TeamMember), args.Error(1)
+}
+
 // Label operations
 func (m *Client) GetLabel(ctx context.Context, owner, repo string, labelID int64) (*clients.Label, error) {
 	args := m.Called(ctx, owner, repo, labelID)
