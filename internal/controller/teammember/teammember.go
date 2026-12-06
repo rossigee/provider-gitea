@@ -195,6 +195,12 @@ func (e *externalClient) Observe(ctx context.Context, mg resource.Managed) (mana
 		return managed.ExternalObservation{}, errors.Wrap(err, errGetTeamMember)
 	}
 
+	// Persist the external name on adoption (Observe found an existing membership
+	// before Create ran) so Delete can target the same org/team/username.
+	if meta.GetExternalName(cr) == "" {
+		meta.SetExternalName(cr, externalID)
+	}
+
 	// Update observed state
 	cr.Status.AtProvider = v2.TeamMemberObservation{
 		TeamID:   &team.ID,

@@ -131,6 +131,21 @@ func TestObserve(t *testing.T) {
 		require.NoError(t, err)
 		assert.False(t, obs.ResourceExists)
 	})
+
+	t.Run("adoption sets external name when membership already exists", func(t *testing.T) {
+		ec := &externalClient{client: &mockTeamMemberClient{
+			listTeamsFn: func(ctx context.Context, org string) ([]*clients.Team, error) { return agentsTeam(), nil },
+			getFn: func(ctx context.Context, teamID int64, username string) (*clients.TeamMember, error) {
+				return &clients.TeamMember{Username: "alice"}, nil
+			},
+		}}
+		cr := &v2.TeamMember{ObjectMeta: metav1.ObjectMeta{Namespace: "default", Name: "tm"}}
+		cr.Spec.ForProvider = v2.TeamMemberParameters{Organization: "acme", Team: "agents", Username: "alice"}
+		obs, err := ec.Observe(context.Background(), cr)
+		require.NoError(t, err)
+		assert.True(t, obs.ResourceExists)
+		assert.Equal(t, "acme/agents/alice", meta.GetExternalName(cr))
+	})
 }
 
 func TestCreate(t *testing.T) {

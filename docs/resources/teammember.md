@@ -36,7 +36,7 @@ spec:
 ## Behavior
 
 - **Create**: Resolves the team by organization and name, then `PUT /teams/{id}/members/{username}` (adds the user to the org if needed). Fails if the team does not exist.
-- **Observe**: `GET /teams/{id}/members/{username}`; the team is resolved by name on every reconcile.
+- **Observe**: `GET /teams/{id}/members/{username}`; the team is resolved by name on every reconcile. If the membership already exists and the external name is unset, Observe adopts it as `org/team/username`.
 - **Update**: no-op — membership is binary and fully described by the spec.
 - **Delete**: `DELETE /teams/{id}/members/{username}`; missing team or membership is success.
 

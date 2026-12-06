@@ -54,7 +54,7 @@ A Crossplane v2 provider for managing Gitea resources with complete namespace is
 
 ## Controller Coverage
 
-Controllers are wired for **Repository, RepositoryKey, RepositorySecret, Organization, User, Webhook, BranchProtection, Team, TeamMember, RepositoryCollaborator**. The remaining API types have registered CRDs but no reconciler yet, so those resources will not be acted upon: AccessToken, Action, AdminUser, DeployKey, GitHook, Issue, Label, OrganizationMember, OrganizationSecret, OrganizationSettings, PullRequest, Release, RepositoryCollaborator, Runner, Team, UserKey.
+Controllers are wired for every managed resource type registered in this provider (see `internal/controller/controller.go`): AccessToken, Action, AdminUser, BranchProtection, DeployKey, DeployToken, GitHook, Issue, Label, Organization, OrganizationMember, OrganizationSecret, OrganizationSettings, PullRequest, Release, Repository, RepositoryCollaborator, RepositoryKey, RepositorySecret, Runner, Team, TeamMember, User, UserKey, Webhook.
 
 ## API Coverage Gaps
 
