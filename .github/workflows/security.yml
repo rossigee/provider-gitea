@@ -91,7 +91,7 @@ jobs:
 
       - name: Autobuild for CodeQL
         if: github.server_url == 'https://github.com' && (github.event.inputs.scan_type == 'comprehensive' || github.event.inputs.scan_type == '')
-        uses: github/codeql-action/autobuild@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4
+        uses: github/codeql-action/autobuild@915412ff23e8b7659517e607487dbeae018f2934 # v4
 
       - name: Perform CodeQL Analysis
         if: github.server_url == 'https://github.com' && (github.event.inputs.scan_type == 'comprehensive' || github.event.inputs.scan_type == '')
