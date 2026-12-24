@@ -675,6 +675,7 @@ func (c *giteaClient) GetOrganizationSecret(ctx context.Context, org, secretName
 	}
 
 	if resp.StatusCode == http.StatusNotFound {
+		_ = resp.Body.Close()
 		return nil, NewNotFoundError("organization secret", secretName)
 	}
 
@@ -756,7 +757,8 @@ func (c *giteaClient) GetTeam(ctx context.Context, teamID int64) (*Team, error) 
 	}
 
 	if resp.StatusCode == http.StatusNotFound {
-		return nil, errors.New("team not found")
+		_ = resp.Body.Close()
+		return nil, NewNotFoundError("team", fmt.Sprintf("%d", teamID))
 	}
 
 	var team Team
@@ -839,6 +841,7 @@ func (c *giteaClient) GetTeamMember(ctx context.Context, teamID int64, username 
 	}
 
 	if resp.StatusCode == http.StatusNotFound {
+		_ = resp.Body.Close()
 		return nil, NewNotFoundError("team member", username)
 	}
 
@@ -1349,7 +1352,8 @@ func (c *giteaClient) GetLabel(ctx context.Context, owner, repo string, labelID 
 	}
 
 	if resp.StatusCode == http.StatusNotFound {
-		return nil, errors.New("label not found")
+		_ = resp.Body.Close()
+		return nil, NewNotFoundError("label", fmt.Sprintf("%d", labelID))
 	}
 
 	var label Label
@@ -1424,7 +1428,8 @@ func (c *giteaClient) GetRepositoryCollaborator(ctx context.Context, owner, repo
 	}
 
 	if resp.StatusCode == http.StatusNotFound {
-		return nil, errors.New("collaborator not found")
+		_ = resp.Body.Close()
+		return nil, NewNotFoundError("collaborator", username)
 	}
 
 	var collaborator RepositoryCollaborator
@@ -1547,7 +1552,8 @@ func (c *giteaClient) GetGitHook(ctx context.Context, repository, hookType strin
 	}
 
 	if resp.StatusCode == http.StatusNotFound {
-		return nil, errors.New("git hook not found")
+		_ = resp.Body.Close()
+		return nil, NewNotFoundError("git hook", hookType)
 	}
 
 	var hook GitHook
@@ -1635,7 +1641,8 @@ func (c *giteaClient) GetBranchProtection(ctx context.Context, repository, branc
 	}
 
 	if resp.StatusCode == http.StatusNotFound {
-		return nil, errors.New("branch protection not found")
+		_ = resp.Body.Close()
+		return nil, NewNotFoundError("branch protection", branch)
 	}
 
 	var protection BranchProtection
@@ -1724,7 +1731,8 @@ func (c *giteaClient) GetRepositoryKey(ctx context.Context, repository string, k
 	}
 
 	if resp.StatusCode == http.StatusNotFound {
-		return nil, errors.New("repository key not found")
+		_ = resp.Body.Close()
+		return nil, NewNotFoundError("repository key", fmt.Sprintf("%d", keyID))
 	}
 
 	var key RepositoryKey
@@ -1805,7 +1813,8 @@ func (c *giteaClient) GetAccessToken(ctx context.Context, username string, token
 	}
 
 	if resp.StatusCode == http.StatusNotFound {
-		return nil, errors.New("access token not found")
+		_ = resp.Body.Close()
+		return nil, NewNotFoundError("access token", fmt.Sprintf("%d", tokenID))
 	}
 
 	var token AccessToken
@@ -1941,7 +1950,8 @@ func (c *giteaClient) GetUserKey(ctx context.Context, username string, keyID int
 	}
 
 	if resp.StatusCode == http.StatusNotFound {
-		return nil, errors.New("user key not found")
+		_ = resp.Body.Close()
+		return nil, NewNotFoundError("user key", fmt.Sprintf("%d", keyID))
 	}
 
 	var key UserKey
@@ -2001,7 +2011,8 @@ func (c *giteaClient) GetOrganizationMember(ctx context.Context, org, username s
 	}
 
 	if resp.StatusCode == http.StatusNotFound {
-		return nil, errors.New("organization member not found")
+		_ = resp.Body.Close()
+		return nil, NewNotFoundError("organization member", username)
 	}
 
 	var member OrganizationMember
@@ -2068,7 +2079,8 @@ func (c *giteaClient) GetAction(ctx context.Context, repository, workflowName st
 	}
 
 	if resp.StatusCode == http.StatusNotFound {
-		return nil, errors.New("action workflow not found")
+		_ = resp.Body.Close()
+		return nil, NewNotFoundError("action workflow", workflowName)
 	}
 
 	var action Action
@@ -2202,7 +2214,8 @@ func (c *giteaClient) GetRunner(ctx context.Context, scope, scopeValue string, r
 	}
 
 	if resp.StatusCode == http.StatusNotFound {
-		return nil, errors.New("runner not found")
+		_ = resp.Body.Close()
+		return nil, NewNotFoundError("runner", fmt.Sprintf("%d", runnerID))
 	}
 
 	var runner Runner
@@ -2313,7 +2326,8 @@ func (c *giteaClient) GetAdminUser(ctx context.Context, username string) (*Admin
 	}
 
 	if resp.StatusCode == http.StatusNotFound {
-		return nil, errors.New("admin user not found")
+		_ = resp.Body.Close()
+		return nil, NewNotFoundError("admin user", username)
 	}
 
 	var user AdminUser
@@ -2373,6 +2387,7 @@ func (c *giteaClient) GetIssue(ctx context.Context, owner, repo string, number i
 	}
 
 	if resp.StatusCode == http.StatusNotFound {
+		_ = resp.Body.Close()
 		return nil, NewNotFoundError("issue", fmt.Sprintf("%d", number))
 	}
 
@@ -2434,6 +2449,7 @@ func (c *giteaClient) GetPullRequest(ctx context.Context, owner, repo string, nu
 	}
 
 	if resp.StatusCode == http.StatusNotFound {
+		_ = resp.Body.Close()
 		return nil, NewNotFoundError("pull request", fmt.Sprintf("%d", number))
 	}
 

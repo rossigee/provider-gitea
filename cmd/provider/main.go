@@ -46,6 +46,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/log/zap"
 	"sigs.k8s.io/controller-runtime/pkg/metrics"
 	metricserver "sigs.k8s.io/controller-runtime/pkg/metrics/server"
+	"sigs.k8s.io/controller-runtime/pkg/webhook"
 
 	"github.com/rossigee/provider-gitea/apis"
 	giteacontroller "github.com/rossigee/provider-gitea/internal/controller"
@@ -111,6 +112,9 @@ func main() {
 		Metrics: metricserver.Options{
 			BindAddress: *metricsBindAddress,
 		},
+		WebhookServer: webhook.NewServer(webhook.Options{
+			CertDir: os.Getenv("WEBHOOK_TLS_CERT_DIR"),
+		}),
 	}
 
 	mgr, err := ctrl.NewManager(cfg, options)

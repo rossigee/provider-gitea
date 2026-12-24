@@ -231,7 +231,13 @@ func (e *externalClient) Create(ctx context.Context, mg resource.Managed) (manag
 	// Set external name to username/id format for future lookups
 	meta.SetExternalName(cr, fmt.Sprintf("%s/%d", cr.Spec.ForProvider.Username, token.ID))
 
-	return managed.ExternalCreation{}, nil
+	// Gitea returns the plaintext token only on create. Persist it as a
+	// connection secret so the resource is usable after reconcile.
+	return managed.ExternalCreation{
+		ConnectionDetails: managed.ConnectionDetails{
+			"token": []byte(token.Token),
+		},
+	}, nil
 }
 
 func (e *externalClient) Update(ctx context.Context, mg resource.Managed) (managed.ExternalUpdate, error) {
