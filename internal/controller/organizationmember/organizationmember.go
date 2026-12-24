@@ -167,7 +167,7 @@ func (e *externalClient) Observe(ctx context.Context, mg resource.Managed) (mana
 
 	member, err := e.client.GetOrganizationMember(ctx, org, username)
 	if err != nil {
-		if strings.Contains(err.Error(), "404") {
+		if clients.IsNotFound(err) {
 			return managed.ExternalObservation{ResourceExists: false}, nil
 		}
 		return managed.ExternalObservation{}, errors.Wrap(err, errGetOrganizationMember)
@@ -273,7 +273,7 @@ func (e *externalClient) Delete(ctx context.Context, mg resource.Managed) (manag
 			return managed.ExternalDelete{}, errors.Wrap(err, errDeleteOrganizationMember)
 		}
 		return managed.ExternalDelete{}, nil
-	} else if !strings.Contains(err.Error(), "404") {
+	} else if !clients.IsNotFound(err) {
 		return managed.ExternalDelete{}, errors.Wrap(err, errDeleteOrganizationMember)
 	}
 	return managed.ExternalDelete{}, nil

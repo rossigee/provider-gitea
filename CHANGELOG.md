@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.9] - 2026-12-25
+
+### Fixed
+- **404 detection**: Client methods that returned `"X not found"` on HTTP 404 now use `NewNotFoundError`, so `IsNotFound` recognizes them and Observe recreates resources deleted out of band.
+- **OrganizationMember**: Observe/Delete treat client 404s via `clients.IsNotFound` and `NewNotFoundError`, so a missing membership yields `ResourceExists=false` and Create can run (fixes [#148](https://github.com/rossigee/provider-gitea/issues/148)).
+- **AccessToken**: Create writes the one-time plaintext token to connection details. Gitea returns the token only at creation; it was previously discarded.
+- Webhook TLS cert dir is taken from `WEBHOOK_TLS_CERT_DIR` instead of a hardcoded path.
+
+### Changed
+- Built with Go 1.27.5.
+- Go module dependencies updated. `k8s.io/kube-openapi` remains pinned to the last `structured-merge-diff/v6`-compatible commit. `crossplane-runtime/v2` stays on the rossigee fork `v2.5.0-dev-5`.
+
 ## [0.16.8] - 2026-12-07
 
 ### ✨ **New Features**

@@ -88,6 +88,23 @@ func TestObserve(t *testing.T) {
 		assert.False(t, obs.ResourceExists)
 	})
 
+	// Regression for https://github.com/rossigee/provider-gitea/issues/148:
+	// GetOrganizationMember used to return errors.New("organization member not
+	// found") without "404", so Observe treated absence as a hard error and
+	// never reached Create.
+	t.Run("NewNotFoundError returns not exists", func(t *testing.T) {
+		ec := &externalClient{client: &mockMemberClient{
+			getFn: func(ctx context.Context, org, username string) (*clients.OrganizationMember, error) {
+				return nil, clients.NewNotFoundError("organization member", username)
+			},
+		}}
+		cr := &v2.OrganizationMember{ObjectMeta: metav1.ObjectMeta{Namespace: "default", Name: "m"}}
+		meta.SetExternalName(cr, "acme/alice")
+		obs, err := ec.Observe(context.Background(), cr)
+		require.NoError(t, err)
+		assert.False(t, obs.ResourceExists)
+	})
+
 	t.Run("matching member is up to date", func(t *testing.T) {
 		ec := &externalClient{client: &mockMemberClient{
 			getFn: func(ctx context.Context, org, username string) (*clients.OrganizationMember, error) {
@@ -143,7 +160,7 @@ func TestDelete(t *testing.T) {
 	t.Run("missing member is success", func(t *testing.T) {
 		ec := &externalClient{client: &mockMemberClient{
 			getFn: func(ctx context.Context, org, username string) (*clients.OrganizationMember, error) {
-				return nil, fmt.Errorf("API request failed with status 404: not found")
+				return nil, clients.NewNotFoundError("organization member", username)
 			},
 		}}
 		cr := &v2.OrganizationMember{ObjectMeta: metav1.ObjectMeta{Namespace: "default", Name: "m"}}

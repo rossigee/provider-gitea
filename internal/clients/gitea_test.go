@@ -821,3 +821,9 @@ func TestGetRepositorySecret(t *testing.T) {
 		assert.False(t, IsNotFound(err))
 	})
 }
+
+func TestIsNotFound(t *testing.T) {
+	assert.False(t, IsNotFound(nil))
+	assert.True(t, IsNotFound(NewNotFoundError("team", "42")))
+	assert.False(t, IsNotFound(io.EOF))
+}

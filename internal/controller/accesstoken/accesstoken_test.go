@@ -126,16 +126,17 @@ func TestCreate(t *testing.T) {
 		createFn: func(ctx context.Context, username string, req *clients.CreateAccessTokenRequest) (*clients.AccessToken, error) {
 			assert.Equal(t, "alice", username)
 			assert.Equal(t, "ci", req.Name)
-			return &clients.AccessToken{ID: 7, Name: "ci"}, nil
+			return &clients.AccessToken{ID: 7, Name: "ci", Token: "gitea_once"}, nil
 		},
 	}}
 	cr := &v2.AccessToken{ObjectMeta: metav1.ObjectMeta{Namespace: "default", Name: "tok"}}
 	cr.Spec.ForProvider.Username = "alice"
 	cr.Spec.ForProvider.Name = "ci"
 	cr.Spec.ForProvider.Scopes = []string{"read:repository"}
-	_, err := ec.Create(context.Background(), cr)
+	created, err := ec.Create(context.Background(), cr)
 	require.NoError(t, err)
 	assert.Equal(t, "alice/7", meta.GetExternalName(cr))
+	assert.Equal(t, []byte("gitea_once"), created.ConnectionDetails["token"])
 }
 
 func TestDelete(t *testing.T) {
